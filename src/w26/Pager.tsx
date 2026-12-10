@@ -15,8 +15,8 @@ interface Nav {
 }
 
 /**
- * Vertical story pager. Tap the right of the screen, swipe up, scroll or press → / space for the next page;
- * tap the left edge, swipe down or press ← for the previous one. The top bar stays put during the push.
+ * Vertical story pager. Tap the right of the screen, swipe up or left, scroll or press → / space for the next page;
+ * tap the left edge, swipe down or right, or press ← for the previous one. The top bar stays put during the push.
  */
 export function Pager({ pages, onExit, trailing }: Props) {
   const [nav, setNav] = useState<Nav>({ index: 0, prev: null, dir: 'next' })
@@ -58,10 +58,14 @@ export function Pager({ pages, onExit, trailing }: Props) {
     return () => window.removeEventListener('keydown', key)
   }, [go, onExit])
 
-  // Pointer: a tap on the left fifth goes back; a vertical swipe moves either way.
+  // Pointer: a tap on the left fifth goes back; a swipe up/left goes forward, down/right goes back.
+  // `.pager { touch-action: none }` keeps the browser from claiming the drag as a scroll (which cancels it).
   const start = useRef<{ x: number; y: number } | null>(null)
   const onPointerDown = (e: PointerEvent) => {
     start.current = { x: e.clientX, y: e.clientY }
+  }
+  const onPointerCancel = () => {
+    start.current = null
   }
   const onPointerUp = (e: PointerEvent) => {
     const s = start.current
@@ -70,7 +74,8 @@ export function Pager({ pages, onExit, trailing }: Props) {
     if ((e.target as HTMLElement).closest('button, a, input')) return
     const dy = e.clientY - s.y
     const dx = e.clientX - s.x
-    if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) return go(dy < 0 ? 1 : -1)
+    if (Math.abs(dy) > 40 && Math.abs(dy) >= Math.abs(dx)) return go(dy < 0 ? 1 : -1)
+    if (Math.abs(dx) > 40) return go(dx < 0 ? 1 : -1)
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     go(e.clientX - rect.left < rect.width * 0.2 ? -1 : 1)
@@ -88,7 +93,7 @@ export function Pager({ pages, onExit, trailing }: Props) {
   const isLast = index === pages.length - 1
 
   return (
-    <div className="pager" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onWheel={onWheel}>
+    <div className="pager" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onWheel={onWheel}>
       {prev !== null && (
         <PageShell
           key={`out-${prev}-${index}`}

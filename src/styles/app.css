@@ -133,7 +133,7 @@ button { font: inherit; }
 @keyframes breathe { from { opacity: 0.35; } to { opacity: 1; } }
 
 /* ---------- page push ---------- */
-.pager { position: absolute; inset: 0; }
+.pager { position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pager > .page.in-next { animation: push-in-next var(--dur-push) var(--ease-push) both; }
 .pager > .page.out-next { animation: push-out-next var(--dur-push) var(--ease-push) both; }
 .pager > .page.in-prev { animation: push-in-prev var(--dur-push) var(--ease-push) both; }
