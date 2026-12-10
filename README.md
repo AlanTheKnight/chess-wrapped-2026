@@ -54,9 +54,9 @@ usernames are never sent. It is disabled in dev and when the browser sends Do No
 
 ## Music
 
-The background track is `src/assets/ambient-shogun.m4a`: "Shogun" by 1000 Handz, from the Free Music Archive,
-re-encoded to 64 kbps AAC. Check the track's page on freemusicarchive.org for its licence and keep the credit that licence
-requires. To swap it, drop a new file in `src/assets/` and change the import in `src/lib/music.ts`
+The background track is `src/assets/ambient-shogun.m4a`: "Shogun" by 1000 Handz ([Free Music Archive](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/),
+CC BY), re-encoded to 64 kbps AAC. The credit is shown on the first screen (`src/App.tsx`).
+Check the track's page on freemusicarchive.org for its licence and adjust the credit if it asks for more. To swap it, drop a new file in `src/assets/` and change the import in `src/lib/music.ts`
 (`afconvert in.mp3 out.m4a -f m4af -d aac -s 0 -b 64000` on macOS).
 
 ## Credits

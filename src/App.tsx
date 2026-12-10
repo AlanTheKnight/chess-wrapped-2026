@@ -261,6 +261,10 @@ export default function App() {
                   ))}
                 <button type="button" className="linkbtn" onClick={demo}>See a sample story (Hikaru)</button>
               </form>
+              <p className="credit rv--fade" style={at(1200)}>
+                Music: <a href="https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/" target="_blank" rel="noreferrer">“Shogun”</a>{' '}
+                by 1000 Handz, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY</a>, compressed
+              </p>
             </div>
           </section>
         )}
