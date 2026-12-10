@@ -1,5 +1,6 @@
 // Lichess API client (https://lichess.org/api). Games are streamed as NDJSON and mapped into the same
 // `Game` shape the chess.com client produces, so stats, charts and boards work for either source.
+import { getToken, logout } from './lichessAuth'
 import { ApiError, type FetchProgress, type Game, type Profile, type TimeClass } from './chesscom'
 
 const API = 'https://lichess.org/api'
@@ -112,10 +113,19 @@ export async function fetchLichessYearGames(
     pgnInJson: 'true',
     accuracy: 'true',
   })
-  const res = await fetch(`${API}/games/user/${encodeURIComponent(username)}?${params}`, {
-    headers: { Accept: 'application/x-ndjson' },
-    signal,
-  })
+  const url = `${API}/games/user/${encodeURIComponent(username)}?${params}`
+  const get = (token: string | null) =>
+    fetch(url, {
+      headers: { Accept: 'application/x-ndjson', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      signal,
+    })
+  const token = getToken()
+  let res = await get(token)
+  if (res.status === 401 && token) {
+    // Expired or revoked token: forget it and carry on anonymously.
+    logout()
+    res = await get(null)
+  }
   if (res.status === 429) throw new ApiError('Lichess is rate limiting requests. Wait a minute and try again.', 429)
   if (res.status === 404) throw new ApiError('Player not found on Lichess.', 404)
   if (!res.ok) throw new ApiError(`Lichess answered ${res.status}.`, res.status)

@@ -108,6 +108,7 @@ button { font: inherit; }
 .pill { height: 48px; padding: 0 24.5px; border: 0; border-radius: var(--radius-pill); background: var(--white); color: var(--on-white); font: 700 16px/20px var(--font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .pill--key { background: var(--key); color: var(--on-key); }
 .pill--ghost { background: var(--scrim-control); color: var(--white); }
+.pill svg { width: 18px; height: 18px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pill--sm { height: 32px; padding: 0 14px; font-size: 14px; line-height: 18px; }
 .pill:active { transform: scale(0.96); }
 .pill:focus-visible, .iconbtn:focus-visible, .field:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }

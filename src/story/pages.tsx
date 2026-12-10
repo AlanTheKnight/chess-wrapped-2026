@@ -5,7 +5,8 @@ import type { WrappedStats } from '../lib/stats'
 import { Board } from '../w26/Board'
 import { Count, PlayerCard, RankList, TieredCount, tieredDuration } from '../w26/Blocks'
 import { MonthChart, RatingChart, WldBar } from '../w26/Charts'
-import { at, type PageDef } from '../w26/Page'
+import { at, Icon, type PageDef } from '../w26/Page'
+import { cardStats } from './card'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -21,6 +22,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 interface Handlers {
   onShare: () => void
+  onSaveImage: () => void
   onRestart: () => void
 }
 
@@ -48,7 +50,9 @@ export function buildPages(s: WrappedStats, h: Handlers): PageDef[] {
           <h1 className="h h--light d rv" style={at(100)}>
             <b>{s.displayName}</b>, your <b>2026</b> on the board is ready.
           </h1>
-          <p className="body rv--fade" style={at(900)}>Let's replay it.</p>
+          <p className="body rv--fade" style={at(900)}>
+            {s.username === DEMO_USER ? 'Sample data for illustration, not real games.' : "Let's replay it."}
+          </p>
         </>
       ),
     },
@@ -570,14 +574,7 @@ export function buildPages(s: WrappedStats, h: Handlers): PageDef[] {
   pages.push(...highlight)
 
   /* ---- chapter 7 · lilac · recap ---- */
-  const card = [
-    { label: 'Games', value: fmt(s.games) },
-    { label: 'Win rate', value: pct(s.winRate) },
-    s.ratings ? { label: `Peak ${s.ratings.timeClass}`, value: fmt(s.ratings.peak) } : { label: 'Wins', value: fmt(s.wins) },
-    { label: 'Hours', value: fmt(hours) },
-    { label: 'Streak', value: String(s.longestStreak) },
-    { label: 'Favorite', value: cap(s.favoriteTimeClass) },
-  ]
+  const card = cardStats(s)
   pages.push(
     {
       id: 'persona-teaser',
@@ -597,9 +594,15 @@ export function buildPages(s: WrappedStats, h: Handlers): PageDef[] {
       art: 'glows',
       timer: 2600,
       actions: (
-        <button className="pill" onClick={h.onShare}>
-          Share
-        </button>
+        <>
+          <button className="pill pill--ghost" onClick={h.onSaveImage} aria-label="Save your card as an image">
+            {Icon.download}
+            Save
+          </button>
+          <button className="pill" onClick={h.onShare}>
+            Share
+          </button>
+        </>
       ),
       content: (
         <>

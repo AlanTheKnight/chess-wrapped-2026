@@ -36,7 +36,8 @@ function fadeIn() {
   cancelAnimationFrame(fade)
   const t0 = performance.now()
   const step = (now: number) => {
-    const p = Math.min(1, (now - t0) / FADE_MS)
+    // rAF timestamps can precede performance.now() taken above, so clamp to [0, 1] (volume rejects negatives).
+    const p = Math.min(1, Math.max(0, (now - t0) / FADE_MS))
     a.volume = VOLUME * p
     if (p < 1) fade = requestAnimationFrame(step)
   }

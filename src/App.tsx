@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { ApiError, type FetchProgress } from './lib/chesscom'
 import { track } from './lib/analytics'
+import { renderCardImage } from './lib/shareImage'
 import { DEMO_USER, demoGames, demoProfile } from './lib/demo'
+import { finishLoginIfRedirected, getToken, logout, startLogin } from './lib/lichessAuth'
 import { useMusic } from './lib/music'
 import { SOURCE_ORDER, SOURCES, type Source } from './lib/source'
 import { computeStats, type WrappedStats } from './lib/stats'
@@ -62,7 +64,10 @@ export default function App() {
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const site = SOURCES[source]
 
+  const [loggedIn, setLoggedIn] = useState(() => !!getToken())
+
   useEffect(() => () => abort.current?.abort(), [])
+
 
   const restart = useCallback(() => {
     abort.current?.abort()
@@ -77,6 +82,21 @@ export default function App() {
     clearTimeout(toastTimer.current)
     toastTimer.current = setTimeout(() => setToast(null), 2000)
   }, [])
+
+  // Returning from lichess.org/oauth: finish the optional login, then go back to the Lichess form.
+  useEffect(() => {
+    finishLoginIfRedirected().then((r) => {
+      if (r === 'none') return
+      write(SOURCE_KEY, 'lichess')
+      setSource('lichess')
+      setName(read(nameKey('lichess')) ?? '')
+      if (r === 'ok') {
+        setLoggedIn(true)
+        showToast('Logged in with Lichess')
+        track('lichess_login')
+      } else showToast('Lichess login didn’t complete')
+    })
+  }, [showToast])
 
   const share = useCallback(async () => {
     if (!stats) return
@@ -94,9 +114,34 @@ export default function App() {
     }
   }, [stats, showToast])
 
+  const saveImage = useCallback(async () => {
+    if (!stats) return
+    track('save_image', { source: stats.source })
+    showToast('Preparing your card…')
+    try {
+      const blob = await renderCardImage(stats)
+      const file = new File([blob], `chess-wrapped-2026-${stats.username.replace(/[^\w-]+/g, '')}.png`, { type: 'image/png' })
+      // On phones, hand the image to the share sheet (Instagram, Messages…); on desktop, download it.
+      if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Chess Wrapped 2026' })
+        return
+      }
+      const url = URL.createObjectURL(file)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = file.name
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      showToast('Image saved')
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return
+      showToast('Couldn’t make the image')
+    }
+  }, [stats, showToast])
+
   const pages = useMemo(
-    () => (stats ? buildPages(stats, { onShare: share, onRestart: restart }) : []),
-    [stats, share, restart],
+    () => (stats ? buildPages(stats, { onShare: share, onSaveImage: saveImage, onRestart: restart }) : []),
+    [stats, share, saveImage, restart],
   )
 
   function pickSource(next: Source) {
@@ -197,7 +242,24 @@ export default function App() {
                 />
                 <button className="pill" type="submit">Unwrap</button>
                 <p className="entry__err" role="alert">{error}</p>
-                <button type="button" className="linkbtn" onClick={demo}>Try a demo instead</button>
+                {source === 'lichess' &&
+                  (loggedIn ? (
+                    <button
+                      type="button"
+                      className="linkbtn"
+                      onClick={() => {
+                        logout()
+                        setLoggedIn(false)
+                      }}
+                    >
+                      Logged in with Lichess · Log out
+                    </button>
+                  ) : (
+                    <button type="button" className="linkbtn" onClick={() => void startLogin()}>
+                      Optional: log in with Lichess for faster loading
+                    </button>
+                  ))}
+                <button type="button" className="linkbtn" onClick={demo}>See a sample story (Hikaru)</button>
               </form>
             </div>
           </section>

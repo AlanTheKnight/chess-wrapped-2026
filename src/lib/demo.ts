@@ -1,7 +1,7 @@
 // Synthetic games for the demo: no network, deterministic, shaped like the chess.com API.
 import type { Game, Profile, TimeClass } from './chesscom'
 
-export const DEMO_USER = 'knightrider_demo'
+export const DEMO_USER = 'Hikaru'
 
 function rng(seed: number) {
   return () => {
@@ -49,7 +49,7 @@ function clock(s: number) {
 }
 
 export function demoProfile(): Profile {
-  return { username: DEMO_USER, name: 'Demo Player' }
+  return { username: DEMO_USER, name: 'Hikaru Nakamura' }
 }
 
 export function demoGames(year: number): Game[] {
@@ -58,7 +58,7 @@ export function demoGames(year: number): Game[] {
   const now = new Date()
   const end = now.getFullYear() === year ? now.getTime() : new Date(year, 11, 31, 23).getTime()
   let t = new Date(year, 0, 1, 9).getTime()
-  const ratings: Record<TimeClass, number> = { bullet: 1180, blitz: 1310, rapid: 1420, daily: 1350 }
+  const ratings: Record<TimeClass, number> = { bullet: 3220, blitz: 3130, rapid: 2840, daily: 2700 }
 
   while (t < end) {
     // Sessions: bursts of games, mostly evenings, some late nights.
@@ -69,7 +69,7 @@ export function demoGames(year: number): Game[] {
     const n = binge ? 25 + Math.floor(r() * 20) : 1 + Math.floor(r() * 7)
     let at = day.getTime()
     for (let i = 0; i < n && at < end; i++) {
-      const tc = weighted(r, ['blitz', 'bullet', 'rapid', 'daily'] as TimeClass[], [62, 20, 15, 3])
+      const tc = weighted(r, ['blitz', 'bullet', 'rapid', 'daily'] as TimeClass[], [42, 48, 9, 1])
       const control = tc === 'bullet' ? '60' : tc === 'blitz' ? (r() < 0.6 ? '180+2' : '300') : tc === 'rapid' ? '600' : '1/86400'
       const base = control.includes('/') ? 0 : +control.split('+')[0]
       const inc = +(control.split('+')[1] ?? 0)
@@ -105,8 +105,8 @@ export function demoGames(year: number): Game[] {
       const me = { username: DEMO_USER, rating: ratings[tc], result: myResult }
       const them = { username: opp, rating: oppRating, result: oppResult }
       const hasAcc = r() < 0.25
-      const myAcc = Math.round((62 + r() * 30 + (outcome === 'win' ? 5 : 0)) * 10) / 10
-      const theirAcc = Math.round((58 + r() * 32) * 10) / 10
+      const myAcc = Math.round((86 + r() * 12 + (outcome === 'win' ? 5 : 0)) * 10) / 10
+      const theirAcc = Math.round((80 + r() * 16) * 10) / 10
 
       at += (base ? base * 1.6 + 30 : 3600) * 1000
       games.push({
@@ -137,8 +137,8 @@ export function demoGames(year: number): Game[] {
     rated: false,
     rules: 'chess',
     eco: 'https://www.chess.com/openings/Bishops-Opening',
-    white: { username: DEMO_USER, rating: 1480, result: 'win' },
-    black: { username: 'tempo_thief', rating: 1470, result: 'checkmated' },
+    white: { username: DEMO_USER, rating: 3150, result: 'win' },
+    black: { username: 'tempo_thief', rating: 3100, result: 'checkmated' },
   })
   return games.filter((g) => g.end_time * 1000 < end).sort((a, b) => a.end_time - b.end_time)
 }

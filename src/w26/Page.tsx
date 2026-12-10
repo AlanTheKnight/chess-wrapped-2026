@@ -35,6 +35,11 @@ export const Icon = {
       <path d="M16.3 2.4 6.7 12l9.6 9.6" />
     </svg>
   ),
+  download: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.5v11M7 10l5 5 5-5M4.5 20h15" />
+    </svg>
+  ),
   close: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 5l14 14M19 5 5 19" />
