@@ -2,7 +2,7 @@
 // screenshot library and fonts, colours and layout match the on-screen card. Content stays inside the
 // safe area (roughly y 250 to 1670) that story apps leave free of their own buttons.
 import { BRAND, siteHost } from './brand'
-import { cardStats, personaPiece } from '../story/card'
+import { backdropPieces, cardStats, LOGO_KNIGHT, personaPiece, type CardPiece } from '../story/card'
 import { buildLut, FIELDS } from '../w26/field'
 import type { WrappedStats } from './stats'
 
@@ -145,6 +145,24 @@ function drawBackground(ctx: CanvasRenderingContext2D) {
   ctx.restore()
 }
 
+/** Faint white chess glyphs, each centred on its spot and turned. */
+function drawPieces(ctx: CanvasRenderingContext2D, pieces: CardPiece[]) {
+  ctx.save()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#fff'
+  for (const p of pieces) {
+    ctx.save()
+    ctx.globalAlpha = p.opacity
+    ctx.translate(p.x, p.y)
+    ctx.rotate((p.rotate * Math.PI) / 180)
+    ctx.font = `${p.size}px ${PIECE_FONT}`
+    ctx.fillText(p.glyph, 0, 0)
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
 async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   const c = (n: string) => css(n)
   const radii = [120, 12, 12, 12]
@@ -192,14 +210,11 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   for (let r = 0; r * sq < CH * 0.56; r++)
     for (let f = 0; f < 8; f++) if ((f + r) % 2) ctx.fillRect(f * sq, r * sq, sq, sq)
 
+
   // Right-hand spine with the vertical lockup.
   const ink = c('--card-ink')
   ctx.fillStyle = 'rgba(255,255,255,0.22)'
   ctx.fill(new Path2D(SPINE))
-  ctx.fillStyle = ink
-  ctx.beginPath()
-  ctx.arc(296.7, 28.4, 11.8, 0, Math.PI * 2)
-  ctx.fill()
 
   ctx.save()
   ctx.translate(291, 46)
@@ -213,6 +228,21 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   ctx.strokeStyle = ink
   ctx.lineWidth = 1.4
   ctx.strokeText('26', wx, 0)
+  // Rotated 90°, the text's ascent points right: its ink spans x 291 - descent … 291 + ascent.
+  const box = ctx.measureText(wrapped + '26')
+  const lockupMid = 291 + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2
+  ctx.restore()
+
+  // Site logo, centred on the lettering below it (measured, since canvas ignores the CSS font-size-adjust).
+  ctx.save()
+  ctx.translate(lockupMid - 12.5, 15.5)
+  ctx.scale(25 / 32, 25 / 32)
+  ctx.fillStyle = c('--lilac')
+  ctx.beginPath()
+  ctx.arc(16, 16, 16, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = ink
+  ctx.fill(new Path2D(LOGO_KNIGHT))
   ctx.restore()
 
   ctx.save()
@@ -362,6 +392,7 @@ export async function renderCardImage(s: WrappedStats): Promise<Blob> {
   drawBackground(ctx)
   scrim(ctx, 215, 395, 0, 0.82) // behind the heading
   scrim(ctx, 1490, 1560, 1830, 0.86, 1950) // behind the text under the card
+  drawPieces(ctx, backdropPieces(s.username, { x: CARD_X, y: CARD_Y, w: CW * K, h: CH * K }))
   await drawCard(ctx, s)
 
   centered(ctx, `Chess Wrapped ${s.year}`, 320, font(450, 'expanded', 44), key)

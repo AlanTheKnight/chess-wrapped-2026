@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { personaPiece } from '../story/card'
+import { LOGO_KNIGHT, personaPiece } from '../story/card'
 import { at, Icon } from './Page'
 import { ease, reducedMotion, useCountUp } from './motion'
 
@@ -153,7 +153,10 @@ export function PlayerCard({ name, persona, avatar, stats }: {
       </div>
       <span className="card__piece" role="img" aria-label={`${piece.name} piece`}>{piece.glyph}</span>
       <div className="card__spine" aria-hidden="true">
-        <span className="card__disc" />
+        <svg className="card__logo" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="16" />
+          <path d={LOGO_KNIGHT} />
+        </svg>
         <span className="card__lockup">
           WRAPPED <em>26</em>
         </span>
