@@ -70,3 +70,9 @@ The visual language follows [Wrapped ’26 Study](https://github.com/Dhaiwat10/s
 an unofficial design study. Its token values are reused and its background-art math is ported with credit.
 This project is unofficial and is **not affiliated with or endorsed by Spotify, chess.com or Lichess**. It uses none
 of Spotify’s logo, typeface, artwork or copy (Archivo and Figtree stand in for the type).
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The license covers the code only. It does
+not cover third-party material: the background music, and the design values taken from the Wrapped ’26 Study, which
+has no license of its own.
