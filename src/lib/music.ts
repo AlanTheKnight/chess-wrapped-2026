@@ -1,10 +1,10 @@
 // Background music. Browsers only allow sound after a user gesture, so playback starts on the first
 // tap, click or key press, fades in, and loops. The mute choice is remembered.
 import { useCallback, useEffect, useState } from 'react'
-import trackUrl from '../assets/wrapped-intro.m4a'
+import trackUrl from '../assets/ambient-shogun.m4a'
 
 const KEY = 'chess-wrapped:muted'
-const VOLUME = 0.45
+const VOLUME = 0.35
 const FADE_MS = 1500
 
 function readMuted() {
