@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { personaPiece } from '../story/card'
 import { at, Icon } from './Page'
 import { ease, reducedMotion, useCountUp } from './motion'
 
@@ -143,11 +144,14 @@ export interface CardStat {
 export function PlayerCard({ name, persona, avatar, stats }: {
   name: string; persona: string; avatar?: string; stats: CardStat[]
 }) {
+  const piece = personaPiece(persona)
   return (
     <div className="card rv--side" style={at(100)}>
+      <div className="card__board" aria-hidden="true" />
       <div className="card__photo">
         {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : <span>{Icon.knight}</span>}
       </div>
+      <span className="card__piece" role="img" aria-label={`${piece.name} piece`}>{piece.glyph}</span>
       <div className="card__spine" aria-hidden="true">
         <span className="card__disc" />
         <span className="card__lockup">

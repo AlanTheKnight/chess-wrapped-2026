@@ -2,7 +2,7 @@
 // screenshot library and fonts, colours and layout match the on-screen card. Content stays inside the
 // safe area (roughly y 250 to 1670) that story apps leave free of their own buttons.
 import { BRAND, siteHost } from './brand'
-import { cardStats } from '../story/card'
+import { cardStats, personaPiece } from '../story/card'
 import { buildLut, FIELDS } from '../w26/field'
 import type { WrappedStats } from './stats'
 
@@ -16,6 +16,7 @@ const CARD_Y = 410
 
 const KNIGHT =
   'M9 27h14v-2.6c0-2.9-1.2-5-2.6-7.3 2 .5 3.5.1 4.3-1.3l-5.5-8.5C18.3 5.9 16 4.8 14 4.8l-.7 2.6-2.5 1.9-2.2 5.6 2 1.2 3.4-2.7 1.6.3c-2.2 2.6-3.7 5.4-4.9 8.4z'
+const PIECE_FONT = '"Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif'
 const SPINE = 'M265.3 0 H325 V455 H285.6 V205 C285.6 187 265.3 188 265.3 170 Z'
 
 const root = () => getComputedStyle(document.documentElement)
@@ -182,6 +183,15 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   glow(ctx, CW * 0.4, CH * 0.88, 260, 150, c('--card-violet'))
   glow(ctx, CW, CH, 150, 120, c('--card-teal'))
 
+  // A faint board behind the avatar, 8 squares across, fading out by 56% of the height (as the CSS mask does).
+  const sq = CW / 8
+  const fade = ctx.createLinearGradient(0, 0, 0, CH * 0.56)
+  fade.addColorStop(0, 'rgba(255,255,255,0.16)')
+  fade.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = fade
+  for (let r = 0; r * sq < CH * 0.56; r++)
+    for (let f = 0; f < 8; f++) if ((f + r) % 2) ctx.fillRect(f * sq, r * sq, sq, sq)
+
   // Right-hand spine with the vertical lockup.
   const ink = c('--card-ink')
   ctx.fillStyle = 'rgba(255,255,255,0.22)'
@@ -243,6 +253,24 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   }
   ctx.restore()
 
+  // The persona's piece, a badge on the avatar ring.
+  const bx = 213.6, by = 213.4
+  ctx.beginPath()
+  ctx.arc(bx, by, 21, 0, Math.PI * 2)
+  ctx.fillStyle = c('--card-gold')
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(bx, by, 18.5, 0, Math.PI * 2)
+  ctx.fillStyle = ink
+  ctx.fill()
+  ctx.save()
+  ctx.font = `30px ${PIECE_FONT}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = c('--card-name-from')
+  ctx.fillText(personaPiece(s.persona.name).glyph, bx, by - 1.5)
+  ctx.restore()
+
   // Name, persona, rule and the six numbers.
   ctx.textBaseline = 'alphabetic'
   // Long usernames shrink to fit (down to 34 px) before they are cut off.
@@ -263,8 +291,14 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   ctx.fillStyle = c('--card-text')
   ctx.fillText(s.persona.name.toUpperCase(), 18, 325)
 
+  // Checkered rule: two rows of 3 px squares.
+  ctx.save()
+  ctx.globalAlpha = 0.85
   ctx.fillStyle = c('--card-rule')
-  ctx.fillRect(16.6, 336, 252.7, 1)
+  for (let x = 0; x < 252.7; x += 3)
+    for (let r = 0; r < 2; r++)
+      if ((x / 3 + r) % 2) ctx.fillRect(16.6 + x, 333 + r * 3, Math.min(3, 252.7 - x), 3)
+  ctx.restore()
 
   const cols = [16.9, 104.9, 192.9]
   cardStats(s).forEach((st, i) => {

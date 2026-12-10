@@ -21,3 +21,24 @@ export function cardStats(s: WrappedStats): CardStat[] {
     { label: 'Favorite', value: cap(s.favoriteTimeClass) },
   ]
 }
+
+/** Solid glyphs; the text variation selector keeps iOS from turning them into emoji. */
+const PIECES = { king: '♚', queen: '♛', rook: '♜', bishop: '♝', knight: '♞', pawn: '♟' } as const
+
+const PERSONA_PIECE: Record<string, keyof typeof PIECES> = {
+  'The Grinder': 'rook',
+  'The Speed Demon': 'knight',
+  'The Night Owl': 'bishop',
+  'The Flagger': 'pawn',
+  'The Diplomat': 'king',
+  'The Correspondent': 'rook',
+  'The Finisher': 'queen',
+  'The Strategist': 'bishop',
+  'The All-Rounder': 'king',
+}
+
+/** The chess piece that stands for a persona, shown as a badge on the avatar ring. */
+export function personaPiece(persona: string): { name: string; glyph: string } {
+  const name = PERSONA_PIECE[persona] ?? 'knight'
+  return { name, glyph: PIECES[name] + '︎' }
+}

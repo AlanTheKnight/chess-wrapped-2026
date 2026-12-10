@@ -176,6 +176,14 @@ button { font: inherit; }
     radial-gradient(200px 150px at 92% 4%, var(--card-mint), transparent 100%),
     linear-gradient(to bottom, var(--card-sky) 0%, var(--card-sky) 26%, var(--card-periwinkle) 44%, var(--card-indigo) 60%, var(--card-indigo) 78%, var(--card-violet) 100%);
 }
+/* A faint board behind the avatar, 8 squares across, fading out before the name. */
+.card__board { position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(rgba(255,255,255,0.16) 25%, transparent 0 50%, rgba(255,255,255,0.16) 0 75%, transparent 0) 0 0 / 81.25px 81.25px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 56%); mask-image: linear-gradient(to bottom, #000, transparent 56%); }
+/* The persona's piece, a badge sitting on the avatar ring at bottom-right. */
+.card__piece { position: absolute; left: 192.6px; top: 192.4px; width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%;
+  display: grid; place-items: center; background: var(--card-ink); border: 2.5px solid var(--card-gold); color: var(--card-name-from);
+  font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif; font-size: 30px; line-height: 1; padding-bottom: 3px; }
 .card__spine { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.22); color: var(--card-ink); clip-path: path("M265.3 0 H325 V455 H285.6 V205 C285.6 187 265.3 188 265.3 170 Z"); }
 .card__spine span { position: absolute; writing-mode: vertical-rl; white-space: nowrap; }
 .card__lockup { left: 283px; top: 44px; font-family: var(--font-condensed); font-stretch: var(--stretch-condensed); font-size-adjust: var(--cap-adjust); font-style: italic; font-weight: 800; font-size: 33px; line-height: 1; }
@@ -187,7 +195,9 @@ button { font: inherit; }
 .card__photo svg { width: 120px; height: 120px; fill: var(--card-name-from); }
 .card__name { position: absolute; left: 17.9px; top: 256px; right: 70px; margin: 0; font-family: var(--font-condensed); font-stretch: var(--stretch-condensed); font-size-adjust: var(--cap-adjust); font-weight: 700; font-size: 52px; line-height: 56px; background: linear-gradient(to right, var(--card-name-from), var(--card-name-to)); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card__persona { position: absolute; left: 18px; top: 314px; font-weight: 900; font-size: 11px; line-height: 13px; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; color: var(--card-text); }
-.card__rule { position: absolute; left: 16.6px; top: 336px; width: 252.7px; height: 1px; background: var(--card-rule); }
+/* A checkered strip, two rows of 3px squares, like the edge of a board. */
+.card__rule { position: absolute; left: 16.6px; top: 333px; width: 252.7px; height: 6px; opacity: 0.85;
+  background: conic-gradient(var(--card-rule) 25%, transparent 0 50%, var(--card-rule) 0 75%, transparent 0) 0 0 / 6px 6px; }
 .card__stats { position: absolute; left: 16.9px; top: 350px; margin: 0; display: grid; grid-template-columns: 88px 88px 80px; row-gap: 14px; }
 .card__stats dt { margin: 0; white-space: nowrap; font-weight: 900; font-size: 9px; line-height: 7px; letter-spacing: 0.02em; text-transform: uppercase; }
 .card__stats dd { margin: 9px 0 0; font-family: var(--font-condensed); font-stretch: var(--stretch-condensed); font-size-adjust: var(--cap-adjust); font-weight: 700; font-size: 28px; line-height: 22px; white-space: nowrap; }
