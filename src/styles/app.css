@@ -27,25 +27,6 @@ button { font: inherit; }
   transform-origin: center;
 }
 @media (min-width: 561px) { .frame { border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); } }
-@media (max-width: 560px) {
-  .frame { width: 100vw; height: 100dvh; transform: none; border-radius: 0; box-shadow: none; }
-  .bar { top: calc(env(safe-area-inset-top, 0px) + 16px); }
-  .story__body--top { padding-top: calc(env(safe-area-inset-top, 0px) + 96px); }
-  .timer { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
-  .controls { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .hintline { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-}
-@media (max-width: 560px) and (max-height: 720px) {
-  .stat { font-size: 64px; line-height: 70px; }
-  .hero { font-size: 160px; line-height: 150px; }
-  .chart { margin-top: 16px; }
-  .statgrid { margin-top: 24px; }
-}
-@media (max-width: 340px) { .card { zoom: 0.9; } }
-/* Phones with Safari's bars showing leave ~550-700px: shrink the 455px card so the caption and buttons still fit. */
-@media (max-width: 560px) and (max-height: 780px) { .card { zoom: 0.86; } }
-@media (max-width: 560px) and (max-height: 700px) { .card { zoom: 0.76; } }
-@media (max-width: 560px) and (max-height: 620px) { .card { zoom: 0.6; } }
 
 /* ---------- typography ---------- */
 .d { font-family: var(--font-display); font-stretch: var(--stretch-display); font-size-adjust: var(--cap-adjust); }
@@ -286,3 +267,25 @@ button { font: inherit; }
   .rv, .rv--fade, .rv--pop, .rv--side, .pager > .page, .story__edge, .eq i, .hintline, .progress--indet > i { animation: none !important; }
   .timer__fill { animation-duration: 1ms !important; }
 }
+
+/* ---------- phones ----------
+   Last in the file on purpose: these override the frame-based rules above, which have the same specificity. */
+@media (max-width: 560px) {
+  .frame { width: 100vw; height: 100dvh; transform: none; border-radius: 0; box-shadow: none; }
+  .bar { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  .story__body--top { padding-top: calc(env(safe-area-inset-top, 0px) + 96px); }
+  .timer { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
+  .controls { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .hintline { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 560px) and (max-height: 720px) {
+  .stat { font-size: 64px; line-height: 70px; }
+  .hero { font-size: 160px; line-height: 150px; }
+  .chart { margin-top: 16px; }
+  .statgrid { margin-top: 24px; }
+}
+@media (max-width: 340px) { .card { zoom: 0.9; } }
+/* Phones with Safari's bars showing leave ~550-700px: shrink the 455px card so the caption and buttons still fit. */
+@media (max-width: 560px) and (max-height: 780px) { .card { zoom: 0.86; } }
+@media (max-width: 560px) and (max-height: 700px) { .card { zoom: 0.76; } }
+@media (max-width: 560px) and (max-height: 620px) { .card { zoom: 0.6; } }
