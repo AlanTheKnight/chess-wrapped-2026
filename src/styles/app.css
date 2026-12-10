@@ -17,13 +17,17 @@ button { font: inherit; }
 .stage { position: fixed; inset: 0; height: 100dvh; display: grid; place-items: center; }
 /* Desktop: a 450 x 874 frame scaled to fit the window. Phones: the page fills the screen, edge to edge. */
 .frame {
-  position: relative;
+  /* Centred by position + translate, not by the grid: Safari start-aligns a grid item taller than its
+     container, which left a gap on top and cut off the bottom once the frame was scaled down. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: 450px;
   height: var(--frame-h);
   flex: none;
   overflow: hidden;
   background: var(--ground);
-  transform: scale(var(--scale, 1));
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
   transform-origin: center;
 }
 @media (min-width: 561px) { .frame { border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); } }
@@ -271,7 +275,7 @@ button { font: inherit; }
 /* ---------- phones ----------
    Last in the file on purpose: these override the frame-based rules above, which have the same specificity. */
 @media (max-width: 560px) {
-  .frame { width: 100vw; height: 100dvh; transform: none; border-radius: 0; box-shadow: none; }
+  .frame { left: 0; top: 0; width: 100vw; height: 100dvh; transform: none; border-radius: 0; box-shadow: none; }
   .bar { top: calc(env(safe-area-inset-top, 0px) + 16px); }
   .story__body--top { padding-top: calc(env(safe-area-inset-top, 0px) + 96px); }
   .timer { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
