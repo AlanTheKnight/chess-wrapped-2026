@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
+  // Relative base: works at the root of a domain and under a GitHub Pages project path (/repo-name/).
+  base: './',
   plugins: [react()],
   build: {
     rollupOptions: {

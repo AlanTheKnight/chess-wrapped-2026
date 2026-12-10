@@ -12,27 +12,18 @@ bun run dev      # http://localhost:5173
 bun run build    # type-checks, then builds to dist/
 ```
 
-Pick a source on the first screen, or press **Try a demo instead** to see the whole story with generated games
+Pick a source on the first screen, or press **See a sample story** to see the whole story with generated games
 (no network needed).
 
-## Deploy to Firebase Hosting
+## Deploy to GitHub Pages
 
-The app is static (no backend), so Firebase Hosting is all it needs. `firebase.json` is already set up: it serves
-`dist/`, falls back to `index.html`, caches hashed files for a year and keeps the page itself uncached.
+The app is static, so GitHub Pages hosts it. `.github/workflows/deploy.yml` builds and publishes on every push to `main`.
 
-```bash
-# one-time
-bun run firebase login                 # opens a browser to sign in with Google
-bun run firebase projects:create chess-wrapped-<something-unique>   # or create it in console.firebase.google.com
-bun run firebase use --add             # pick the project; writes .firebaserc
+One-time: in the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. After the next push the site is
+live at `https://<user>.github.io/<repo>/`. Preview locally with `bun run build && bun run preview`.
 
-# every deploy
-bun run deploy                         # builds, then uploads to https://<project-id>.web.app
-bun run deploy:preview                 # same, to a temporary preview URL that expires in 7 days
-```
-
-Test the production build locally first with `bun run build && bunx firebase-tools@latest emulators:start --only hosting`
-(add `--project demo-chess-wrapped` if you are not logged in) and open http://127.0.0.1:5002.
+Firebase Hosting is still configured as an alternative (`firebase.json`, `.firebaserc`): `bun run deploy` builds and uploads
+to https://chess-wrapped-2026-8fcca.web.app. The relative asset base works for both hosts.
 
 Before making the site public, read the note on the background music below.
 
@@ -41,9 +32,11 @@ Before making the site public, read the note on the background music below.
 Visitor counts use Google Analytics 4 (free). It stays off until you set a measurement ID:
 
 ```bash
-cp .env.example .env.production   # then put your G-XXXXXXXXXX id in it
-bun run deploy
+cp .env.example .env.production   # then put your G-XXXXXXXXXX id in it (local builds)
 ```
+
+On GitHub the workflow reads the repo variable `VITE_GA_MEASUREMENT_ID` (Settings → Secrets and variables → Actions → Variables)
+and falls back to the project's ID. A measurement ID is public by design.
 
 Only page views and three anonymous events are sent (`story_ready` and `share` with the source, `demo_started`);
 usernames are never sent. It is disabled in dev and when the browser sends Do Not Track.
@@ -62,7 +55,7 @@ usernames are never sent. It is disabled in dev and when the browser sends Do No
 ## Music
 
 The background track is read from the MP3 in the repository root (imported in `src/lib/music.ts`). If it is
-third-party music, uploading it to a public site distributes it, so use a track you have the rights to before you deploy.
+third-party music, uploading it to a public site distributes it, so use a track you have the rights to before you publish.
 
 ## Credits
 
