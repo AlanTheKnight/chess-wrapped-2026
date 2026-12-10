@@ -1,3 +1,4 @@
+import { PIECES, scatter, type Piece } from '../lib/pieces'
 import type { WrappedStats } from '../lib/stats'
 
 export interface CardStat {
@@ -26,8 +27,6 @@ export function cardStats(s: WrappedStats): CardStat[] {
 export const LOGO_KNIGHT =
   'M11 25h11v-2.2c0-2.5-1-4.300-2.200-6.300 1.700.4 3 .1 3.700-1.100l-4.700-7.300C17.500 6.900 15.600 6 13.800 6l-.6 2.200-2.100 1.600-1.900 4.800 1.700 1 2.900-2.300 1.400.3c-1.900 2.200-3.200 4.600-4.200 7.200z'
 
-/** Solid glyphs; the text variation selector keeps iOS from turning them into emoji. */
-const PIECES = { king: '♚', queen: '♛', rook: '♜', bishop: '♝', knight: '♞', pawn: '♟' } as const
 
 const PERSONA_PIECE: Record<string, keyof typeof PIECES> = {
   'The Grinder': 'rook',
@@ -47,67 +46,11 @@ export function personaPiece(persona: string): { name: string; glyph: string } {
   return { name, glyph: PIECES[name] + '︎' }
 }
 
-export interface CardPiece {
-  x: number
-  y: number
-  size: number
-  rotate: number
-  opacity: number
-  glyph: string
-}
-
-/** Small deterministic PRNG (mulberry32), so a player always gets the same scatter of pieces. */
-function rng(seed: string) {
-  let a = 0
-  for (let i = 0; i < seed.length; i++) a = Math.imul(a ^ seed.charCodeAt(i), 2654435761)
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-interface ScatterOptions {
-  width: number
-  height: number
-  count: number
-  /** Smallest and largest piece size. */
-  size: [number, number]
-  /** Minimum space between two pieces. */
-  gap: number
-  opacity: [number, number]
-  /** True where a piece of radius r centred on (x, y) would cover something. */
-  blocked: (x: number, y: number, r: number) => boolean
-}
-
-/** Faint pieces at seeded random spots, so the same seed always gives the same layout. */
-function scatter(seed: string, o: ScatterOptions): CardPiece[] {
-  const rand = rng(seed.toLowerCase())
-  const glyphs = Object.values(PIECES)
-  const out: CardPiece[] = []
-  for (let tries = 0; out.length < o.count && tries < o.count * 40; tries++) {
-    const size = o.size[0] + rand() * (o.size[1] - o.size[0])
-    const r = size / 2
-    const x = r + rand() * (o.width - size)
-    const y = r + rand() * (o.height - size)
-    if (o.blocked(x, y, r)) continue
-    if (out.some((p) => Math.hypot(p.x - x, p.y - y) < (p.size + size) / 2 + o.gap)) continue
-    out.push({
-      x, y, size,
-      rotate: (rand() - 0.5) * 50,
-      opacity: o.opacity[0] + rand() * (o.opacity[1] - o.opacity[0]),
-      glyph: glyphs[Math.floor(rand() * glyphs.length)] + '\uFE0E',
-    })
-  }
-  return out
-}
-
 /**
  * Bigger faint pieces over the background of the 1080 x 1920 share image, around the card (`card` is its box) and
  * away from the heading above it and the text below it.
  */
-export function backdropPieces(seed: string, card: { x: number; y: number; w: number; h: number }): CardPiece[] {
+export function backdropPieces(seed: string, card: { x: number; y: number; w: number; h: number }): Piece[] {
   const hit = (x: number, y: number, r: number, l: number, t: number, rr: number, b: number) =>
     x + r > l && x - r < rr && y + r > t && y - r < b
   return scatter(seed + ':backdrop', {

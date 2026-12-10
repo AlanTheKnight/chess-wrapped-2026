@@ -2,7 +2,8 @@
 // screenshot library and fonts, colours and layout match the on-screen card. Content stays inside the
 // safe area (roughly y 250 to 1670) that story apps leave free of their own buttons.
 import { BRAND, siteHost } from './brand'
-import { backdropPieces, cardStats, LOGO_KNIGHT, personaPiece, type CardPiece } from '../story/card'
+import { backdropPieces, cardStats, LOGO_KNIGHT, personaPiece } from '../story/card'
+import type { Piece } from './pieces'
 import { buildLut, FIELDS } from '../w26/field'
 import type { WrappedStats } from './stats'
 
@@ -146,7 +147,7 @@ function drawBackground(ctx: CanvasRenderingContext2D) {
 }
 
 /** Faint white chess glyphs, each centred on its spot and turned. */
-function drawPieces(ctx: CanvasRenderingContext2D, pieces: CardPiece[]) {
+function drawPieces(ctx: CanvasRenderingContext2D, pieces: Piece[]) {
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'

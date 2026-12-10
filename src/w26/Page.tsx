@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { FieldArt } from './FieldArt'
 import type { FieldKind } from './field'
+import { FloatingPieces } from './FloatingPieces'
 import { Grain } from './Grain'
 import { reducedMotion } from './motion'
 
@@ -53,6 +54,15 @@ export const Icon = {
 }
 
 export function Backdrop({ art }: { art: Art }) {
+  return (
+    <>
+      <BackdropArt art={art} />
+      <FloatingPieces />
+    </>
+  )
+}
+
+function BackdropArt({ art }: { art: Art }) {
   if (art === 'none') return null
   if (art === 'glows') return <div className="story__glows" aria-hidden="true" />
   if (art === 'edge')

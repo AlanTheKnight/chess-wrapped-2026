@@ -54,6 +54,14 @@ button { font: inherit; }
 }
 .story__art { position: absolute; left: -4%; top: -4%; width: 108%; height: 108%; z-index: 0; filter: blur(6px); }
 .story__grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: 0.9; background-size: 90px 90px; }
+/* Faint chess pieces drifting behind every page (see FloatingPieces). Under the grain, over the art. */
+.story__pieces { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.story__pieces span { position: absolute; line-height: 1; color: #fff; will-change: transform;
+  font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+  transform: translate(-50%, -50%) rotate(var(--r)); animation: drift ease-in-out infinite alternate; }
+@keyframes drift {
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--r) + var(--dr))); }
+}
 .story__glows { position: absolute; inset: 0; z-index: 0; pointer-events: none; background:
   radial-gradient(150px 150px at 0% 0%, var(--key-glow-rest), transparent 100%),
   radial-gradient(170px 170px at 100% 100%, var(--key-glow), transparent 100%),
@@ -281,7 +289,7 @@ button { font: inherit; }
   .chart__line { animation: none !important; stroke-dashoffset: 0; }
   .chart__late { animation: none !important; opacity: 1; }
   .chart__bar, .wld { animation: none !important; transform: none; }
-  .rv, .rv--fade, .rv--pop, .rv--side, .pager > .page, .story__edge, .eq i, .hintline, .progress--indet > i { animation: none !important; }
+  .rv, .rv--fade, .rv--pop, .rv--side, .pager > .page, .story__edge, .story__pieces span, .eq i, .hintline, .progress--indet > i { animation: none !important; }
   .timer__fill { animation-duration: 1ms !important; }
 }
 
