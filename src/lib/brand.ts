@@ -1,7 +1,7 @@
 /** Who made this and where it lives. Edit here; the entry screen, last page and saved card read from it. */
 export const BRAND = {
   author: 'AlanTheKnight',
-  site: 'https://chess-wrapped-2026.r3mgus.workers.dev',
+  site: 'https://chess-wrapped.arisenote.com',
   links: [
     { label: 'GitHub', href: 'https://github.com/AlanTheKnight' },
     // { label: 'LinkedIn', href: 'https://www.linkedin.com/in/<you>/' },
