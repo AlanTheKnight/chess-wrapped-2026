@@ -251,7 +251,7 @@ export function buildPages(s: WrappedStats, h: Handlers): PageDef[] {
           <div className="boards">
             {setups.map(({ b, pos }, i) => (
               <figure key={b.color} className="rv--pop" style={{ ...at(250 + i * 150), flexBasis: setups.length === 1 ? 260 : undefined }}>
-                <Board position={pos} size={190} label={`${b.name} as ${b.color}, after four moves`} />
+                <Board position={pos} size={190} flip={b.color === 'black'} label={`${b.name} as ${b.color}, after four moves`} />
                 <figcaption>
                   <span className="boards__name d">{b.name}</span>
                   <span className="boards__sub">as {cap(b.color)} · {fmt(b.games)} games</span>

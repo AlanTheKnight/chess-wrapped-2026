@@ -289,11 +289,17 @@ export function computeStats(
   })
   const byColor = { white: wld('White', rows.filter((r) => r.white)), black: wld('Black', rows.filter((r) => !r.white)) }
 
-  // Openings that hurt: at least 4 games, scoring under 50%, worst first.
-  const weakOpenings = [...new Set(standard.map((r) => openingFamily(r.g.eco, r.g.opening)).filter((n): n is string => !!n))]
+  // Openings that hurt: scoring under 50%, worst first. Prefer openings with a meaningful sample, i.e. at least the
+  // average games per opening for this player (and never under 5); if that leaves fewer than 2, fall back to 4+ games.
+  const allOpenings = [...new Set(standard.map((r) => openingFamily(r.g.eco, r.g.opening)).filter((n): n is string => !!n))]
     .map((name) => wld(name, standard.filter((r) => openingFamily(r.g.eco, r.g.opening) === name)))
-    .filter((o) => o.games >= 4 && (o.wins + o.draws / 2) / o.games < 0.5)
-    .sort((a, b) => (a.wins + a.draws / 2) / a.games - (b.wins + b.draws / 2) / b.games || b.games - a.games)
+  const score = (o: WldRow) => (o.wins + o.draws / 2) / o.games
+  const losing = allOpenings.filter((o) => score(o) < 0.5)
+  const avgGames = allOpenings.reduce((n, o) => n + o.games, 0) / (allOpenings.length || 1)
+  const minGames = Math.max(5, Math.round(avgGames))
+  const solid = losing.filter((o) => o.games >= minGames)
+  const weakOpenings = (solid.length >= 2 ? solid : losing.filter((o) => o.games >= 4))
+    .sort((a, b) => score(a) - score(b) || b.games - a.games)
     .slice(0, 4)
 
   const lossesBy = count(rows.filter((r) => r.outcome === 'loss'), (r) => r.opp.username)
