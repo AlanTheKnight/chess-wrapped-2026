@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "chess-wrapped-2026-8fcca",
+    "deploy": "chess-wrapped-2026-8fcca"
+  },
+  "targets": {},
+  "etags": {}
+}
