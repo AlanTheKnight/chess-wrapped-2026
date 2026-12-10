@@ -1,6 +1,7 @@
 // Draws the player card as a 1080 x 1920 PNG (Instagram story size) straight onto a canvas, so there is no
 // screenshot library and fonts, colours and layout match the on-screen card. Content stays inside the
 // safe area (roughly y 250 to 1670) that story apps leave free of their own buttons.
+import { BRAND, siteHost } from './brand'
 import { cardStats } from '../story/card'
 import { buildLut, FIELDS } from '../w26/field'
 import type { WrappedStats } from './stats'
@@ -23,6 +24,16 @@ const css = (name: string, fallback = '#fff') => root().getPropertyValue(name).t
 /** Shorthand with a width keyword: Archivo is a variable font, so "extra-condensed" is its 62% width. */
 const font = (weight: number, stretch: string, px: number, family = 'Archivo') =>
   `${weight} ${stretch} ${px}px ${family}, sans-serif`
+
+const STRETCH = /\b((?:ultra-|extra-|semi-)?(?:condensed|expanded))\s/
+type Stretch = CanvasRenderingContext2D['fontStretch']
+
+/** Safari ignores width keywords inside `ctx.font`, so pass the width through `ctx.fontStretch` instead. */
+function setFont(ctx: CanvasRenderingContext2D, spec: string) {
+  const m = spec.match(STRETCH)
+  ctx.font = m ? spec.replace(STRETCH, '') : spec
+  if ('fontStretch' in ctx) ctx.fontStretch = (m ? m[1] : 'normal') as Stretch
+}
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -184,7 +195,7 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   ctx.translate(291, 46)
   ctx.rotate(Math.PI / 2)
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `italic ${font(800, 'extra-condensed', 33)}`
+  setFont(ctx, `italic ${font(800, 'extra-condensed', 33)}`)
   ctx.fillStyle = ink
   const wrapped = 'WRAPPED '
   ctx.fillText(wrapped, 0, 0)
@@ -197,7 +208,7 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   ctx.save()
   ctx.translate(306, 250)
   ctx.rotate(Math.PI / 2)
-  ctx.font = font(900, 'expanded', 9.5)
+  setFont(ctx, font(900, 'expanded', 9.5))
   ctx.fillStyle = ink
   ctx.fillText(s.persona.name.toUpperCase(), 0, 0)
   ctx.restore()
@@ -237,8 +248,8 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   // Long usernames shrink to fit (down to 34 px) before they are cut off.
   const maxName = CW - 17.9 - 62
   let namePx = 52
-  ctx.font = font(700, 'extra-condensed', namePx)
-  while (namePx > 34 && ctx.measureText(s.username).width > maxName) ctx.font = font(700, 'extra-condensed', --namePx)
+  setFont(ctx, font(700, 'extra-condensed', namePx))
+  while (namePx > 34 && ctx.measureText(s.username).width > maxName) setFont(ctx, font(700, 'extra-condensed', --namePx))
   let name = s.username
   while (name.length > 1 && ctx.measureText(name).width > maxName) name = name.slice(0, -1)
   if (name !== s.username) name = name.slice(0, -1) + '…'
@@ -248,7 +259,7 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   ctx.fillStyle = grad
   ctx.fillText(name, 17.9, 298)
 
-  ctx.font = font(900, 'expanded', 11)
+  setFont(ctx, font(900, 'expanded', 11))
   ctx.fillStyle = c('--card-text')
   ctx.fillText(s.persona.name.toUpperCase(), 18, 325)
 
@@ -259,10 +270,10 @@ async function drawCard(ctx: CanvasRenderingContext2D, s: WrappedStats) {
   cardStats(s).forEach((st, i) => {
     const x = cols[i % 3]
     const top = 350 + Math.floor(i / 3) * 52
-    ctx.font = font(900, 'expanded', 9)
+    setFont(ctx, font(900, 'expanded', 9))
     ctx.fillStyle = c('--card-text')
     ctx.fillText(st.label.toUpperCase(), x, top + 8)
-    ctx.font = font(700, 'extra-condensed', 28)
+    setFont(ctx, font(700, 'extra-condensed', 28))
     ctx.fillText(st.value, x, top + 36)
   })
 
@@ -293,7 +304,7 @@ function scrim(ctx: CanvasRenderingContext2D, from: number, full: number, hold: 
 }
 
 function centered(ctx: CanvasRenderingContext2D, text: string, y: number, f: string, color: string, maxWidth = W - 160) {
-  ctx.font = f
+  setFont(ctx, f)
   ctx.fillStyle = color
   ctx.textAlign = 'center'
   ctx.fillText(text, W / 2, y, maxWidth)
@@ -323,9 +334,8 @@ export async function renderCardImage(s: WrappedStats): Promise<Blob> {
   const cardBottom = CARD_Y + CH * K
   centered(ctx, s.persona.name, cardBottom + 110, font(900, 'expanded', 60), key)
   centered(ctx, s.persona.line, cardBottom + 170, `400 36px Figtree, sans-serif`, key, W - 200)
-  const host = location.hostname
-  if (host && host !== 'localhost' && host !== '127.0.0.1')
-    centered(ctx, host, cardBottom + 270, font(450, 'expanded', 28), 'rgba(255,255,255,0.62)')
+  centered(ctx, siteHost, cardBottom + 250, font(450, 'expanded', 28), 'rgba(255,255,255,0.62)')
+  centered(ctx, `made by ${new URL(BRAND.links[0]?.href ?? BRAND.repo).host}/${BRAND.author}`, cardBottom + 296, '400 26px Figtree, sans-serif', 'rgba(255,255,255,0.5)')
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not export the image'))), 'image/png'),

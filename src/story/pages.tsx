@@ -1,4 +1,5 @@
 import { positionAfter } from '../lib/board'
+import { BRAND } from '../lib/brand'
 import { DEMO_USER } from '../lib/demo'
 import { SOURCES } from '../lib/source'
 import type { WrappedStats } from '../lib/stats'
@@ -637,6 +638,17 @@ export function buildPages(s: WrappedStats, h: Handlers): PageDef[] {
         <>
           <h2 className="h d rv" style={at(0)}>That's your 2026.</h2>
           <p className="body rv--fade" style={at(800)}>See you on the board in 2027.</p>
+          <p className="credit rv--fade" style={{ ...at(1400), marginTop: 28, lineHeight: '22px' }}>
+            Built by {BRAND.author}
+            {BRAND.links.map((l) => (
+              <span key={l.href}>
+                {' · '}
+                <a href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
+              </span>
+            ))}
+            <br />
+            <a href={BRAND.repo} target="_blank" rel="noreferrer">★ Star the project on GitHub</a>
+          </p>
         </>
       ),
     },

@@ -15,6 +15,8 @@ bun run build    # type-checks, then builds to dist/
 Pick a source on the first screen, or press **See a sample story** to see the whole story with generated games
 (no network needed).
 
+Live: https://chess-wrapped-2026.r3mgus.workers.dev
+
 ## Deploy to GitHub Pages
 
 The app is static, so GitHub Pages hosts it. `.github/workflows/deploy.yml` builds and publishes on every push to `main`.

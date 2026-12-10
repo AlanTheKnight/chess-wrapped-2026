@@ -4,6 +4,7 @@ import { track } from './lib/analytics'
 import { renderCardImage } from './lib/shareImage'
 import { DEMO_USER, demoGames, demoProfile } from './lib/demo'
 import { finishLoginIfRedirected, getToken, logout, startLogin } from './lib/lichessAuth'
+import { BRAND } from './lib/brand'
 import { useMusic } from './lib/music'
 import { SOURCE_ORDER, SOURCES, type Source } from './lib/source'
 import { computeStats, type WrappedStats } from './lib/stats'
@@ -264,6 +265,15 @@ export default function App() {
               <p className="credit rv--fade" style={at(1200)}>
                 Music: <a href="https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/" target="_blank" rel="noreferrer">“Shogun”</a>{' '}
                 by 1000 Handz, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY</a>, compressed
+              </p>
+              <p className="credit rv--fade" style={{ ...at(1300), marginTop: 6 }}>
+                Made by {BRAND.author}
+                {BRAND.links.map((l) => (
+                  <span key={l.href}>
+                    {' · '}
+                    <a href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
+                  </span>
+                ))}
               </p>
             </div>
           </section>
